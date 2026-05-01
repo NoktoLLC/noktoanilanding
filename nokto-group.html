@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOKTO GROUP LLC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:       #C8A96E;
+      --gold-light: #E2C99A;
+      --gold-dim:   rgba(200,169,110,0.5);
+      --white:      #FFFFFF;
+      --off-white:  rgba(255,255,255,0.82);
+      --dim:        rgba(255,255,255,0.42);
+      --dimmer:     rgba(255,255,255,0.22);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #000;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS ── */
+    #eclipse-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.8rem 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-logo-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold) !important;
+      border: 1px solid var(--gold-dim);
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      transition: background 0.25s, color 0.25s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold) !important;
+      color: #000 !important;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 9vh;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      pointer-events: auto;
+      max-width: 680px;
+      padding: 0 2rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.1rem;
+      opacity: 0;
+      animation: fadeUp 1.2s cubic-bezier(0.22,1,0.36,1) 0.8s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7.5vw, 6rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 1.2s cubic-bezier(0.22,1,0.36,1) 1s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .hero-tagline {
+      font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 1.2s cubic-bezier(0.22,1,0.36,1) 1.2s forwards;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 1.2s cubic-bezier(0.22,1,0.36,1) 1.4s forwards;
+    }
+
+    .btn-gold {
+      display: inline-block;
+      background: var(--gold);
+      color: #0a0804;
+      padding: 0.9rem 2.4rem;
+      border-radius: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(200,169,110,0.35);
+    }
+
+    .btn-ghost {
+      display: inline-block;
+      background: transparent;
+      color: var(--off-white);
+      padding: 0.9rem 2.4rem;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color 0.25s, color 0.25s, transform 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.55);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      position: fixed;
+      bottom: 2.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 2.5s forwards;
+      pointer-events: none;
+    }
+
+    .scroll-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--dimmer);
+    }
+
+    .scroll-bar {
+      width: 1px;
+      height: 44px;
+      position: relative;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .scroll-bar::after {
+      content: '';
+      position: absolute;
+      top: -44px;
+      left: 0;
+      width: 1px;
+      height: 44px;
+      background: linear-gradient(to bottom, transparent, var(--gold));
+      animation: scrollDrop 2.2s ease-in-out infinite;
+    }
+
+    /* ── BELOW FOLD (skeleton sections) ── */
+    .section {
+      position: relative;
+      z-index: 10;
+      background: #060408;
+      padding: 6rem 3.5rem;
+    }
+
+    .section-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 0 0 28px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+      max-width: 520px;
+    }
+
+    .section-body {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.85;
+      color: var(--dim);
+      max-width: 540px;
+    }
+
+    /* About split */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+
+    /* Pillars */
+    .pillars-section { background: #040306; }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      margin-top: 4rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .pillar {
+      padding: 2.8rem 2.2rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.3s;
+    }
+
+    .pillar:hover { background: rgba(200,169,110,0.04); }
+
+    .pillar-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: rgba(200,169,110,0.18);
+      line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+
+    .pillar h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+      letter-spacing: 0.03em;
+    }
+
+    .pillar p {
+      font-size: 0.85rem;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--dim);
+    }
+
+    /* CTA strip */
+    .cta-section {
+      background: #060408;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .cta-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .cta-inner .section-label { justify-content: center; }
+    .cta-inner .section-label::after { display: none; }
+
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .cta-title em { font-style: italic; color: var(--gold-light); }
+
+    .cta-sub {
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--dim);
+      letter-spacing: 0.06em;
+      margin-bottom: 2.8rem;
+    }
+
+    /* Footer */
+    footer {
+      background: #030205;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      padding: 2.5rem 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .footer-copy {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes scrollDrop {
+      0%   { top: -44px; opacity: 0; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { top: 44px;  opacity: 0; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.4rem 1.8rem; }
+      .nav-links { display: none; }
+      .section { padding: 5rem 1.8rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .pillars-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ CANVAS ═══ -->
+<canvas id="eclipse-canvas"></canvas>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-dot"></span>
+    NOKTO GROUP
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#pillars">Services</a></li>
+    <li><a href="#contact" class="nav-cta">Connect</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">NOKTO GROUP LLC</p>
+    <h1 class="hero-title">
+      Born from<br><em>Darkness.</em><br>Built to Illuminate.
+    </h1>
+    <p class="hero-tagline">Vision &nbsp;·&nbsp; Precision &nbsp;·&nbsp; Purpose</p>
+    <div class="hero-btns">
+      <a href="#about" class="btn-gold">Discover Our Work</a>
+      <a href="#contact" class="btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- Scroll indicator -->
+<div class="scroll-hint">
+  <span class="scroll-label">Scroll</span>
+  <div class="scroll-bar"></div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<section class="section" id="about">
+  <div class="section-inner">
+    <p class="section-label">Who We Are</p>
+    <div class="about-grid">
+      <div>
+        <h2 class="section-title">A company forged in ambition.</h2>
+        <p class="section-body">
+          NOKTO GROUP LLC was founded on the belief that the most powerful transformations
+          happen in the space between what is known and what is possible. We operate at
+          that edge — bringing clarity, strategy, and execution to every engagement.
+        </p>
+        <p class="section-body" style="margin-top:1.2rem;">
+          We are not a firm of many voices. We are a focused force — selective, deliberate,
+          and uncompromising in the outcomes we deliver for the people and organizations
+          we choose to work with.
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:1.5rem; padding-left:2rem; border-left:1px solid rgba(255,255,255,0.06);">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif; font-size:3rem; font-weight:300; color:var(--gold); line-height:1;">100%</div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--dim); margin-top:0.3rem;">Client Focused</div>
+        </div>
+        <div style="width:100%; height:1px; background:rgba(255,255,255,0.05);"></div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif; font-size:3rem; font-weight:300; color:var(--gold); line-height:1;">Est.</div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--dim); margin-top:0.3rem;">NOKTO GROUP LLC</div>
+        </div>
+        <div style="width:100%; height:1px; background:rgba(255,255,255,0.05);"></div>
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif; font-size:3rem; font-weight:300; color:var(--gold); line-height:1;">∞</div>
+          <div style="font-size:0.72rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--dim); margin-top:0.3rem;">Possibilities</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PILLARS ═══ -->
+<section class="section pillars-section" id="pillars">
+  <div class="section-inner">
+    <p class="section-label">Our Foundation</p>
+    <h2 class="section-title">Three principles.<br>Every engagement.</h2>
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <h3>Clarity of Vision</h3>
+        <p>We cut through complexity to reveal what matters. Strategy without clarity is noise. We bring signal.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>Precision Execution</h3>
+        <p>Ideas are only as powerful as their implementation. We execute with the discipline of those who have everything at stake.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>Lasting Impact</h3>
+        <p>We measure our success by the permanence of the results we create. Not impressions. Not reports. Real outcomes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="section cta-section" id="contact">
+  <div class="section-inner cta-inner">
+    <p class="section-label">Begin Here</p>
+    <h2 class="cta-title">Ready to step into<br>the <em>light?</em></h2>
+    <p class="cta-sub">Let's explore what NOKTO GROUP can build with you.</p>
+    <div class="hero-btns" style="opacity:1; animation:none;">
+      <a href="mailto:hello@noktogroup.com" class="btn-gold">Start the Conversation</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <span class="footer-logo">· NOKTO GROUP LLC</span>
+  <span class="footer-copy">&copy; 2026 NOKTO GROUP LLC. All rights reserved.</span>
+</footer>
+
+
+<!-- ═══════════════════════════════════════
+     ECLIPSE ANIMATION ENGINE
+════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  const canvas = document.getElementById('eclipse-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  let W, H, cx, cy, MOON_R;
+  let dpr = 1;
+
+  // ── Scene objects ──────────────────────
+  const STAR_COUNT     = 320;
+  const STREAMER_COUNT = 22;
+  const PROMS_COUNT    = 8;
+
+  let stars     = [];
+  let streamers = [];
+  let proms     = [];  // solar prominences
+
+  // ── Init / resize ───────────────────────
+  function init() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W   = window.innerWidth;
+    H   = window.innerHeight;
+
+    canvas.width  = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+
+    ctx.scale(dpr, dpr);
+
+    // Eclipse positioned in upper-center for visual balance with text at bottom
+    cx     = W / 2;
+    cy     = H * 0.40;
+    MOON_R = Math.min(W, H) * 0.145;
+
+    buildStars();
+    buildStreamers();
+    buildProminences();
+  }
+
+  function buildStars() {
+    stars = [];
+    const rng = seededRng(42);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const layer = rng() < 0.65 ? 'far' : rng() < 0.8 ? 'mid' : 'near';
+      stars.push({
+        x:           rng() * W,
+        y:           rng() * H,
+        r:           layer === 'far' ? rng() * 0.7 + 0.2
+                   : layer === 'mid' ? rng() * 0.9 + 0.5
+                   :                   rng() * 1.2 + 0.8,
+        base:        layer === 'far' ? rng() * 0.35 + 0.1
+                   : layer === 'mid' ? rng() * 0.5  + 0.25
+                   :                   rng() * 0.4  + 0.55,
+        speed:       rng() * 1.4 + 0.4,
+        phase:       rng() * Math.PI * 2,
+        layer,
+        hue:         rng() < 0.15 ? 'warm' : rng() < 0.1 ? 'cool' : 'white',
+      });
+    }
+  }
+
+  function buildStreamers() {
+    streamers = [];
+    const rng = seededRng(99);
+    // Distribute streamers — denser along ecliptic (horizontal)
+    for (let i = 0; i < STREAMER_COUNT; i++) {
+      // Bias toward horizontal (east-west) to mimic real coronal structure
+      const bias   = rng() < 0.55;
+      const angle  = bias
+        ? (rng() * 0.7 - 0.35) + (rng() < 0.5 ? 0 : Math.PI)
+        : rng() * Math.PI * 2;
+
+      streamers.push({
+        angle,
+        length:    MOON_R * (2.8 + rng() * 4.2),
+        maxWidth:  MOON_R * (0.06 + rng() * 0.14),
+        alpha:     0.22 + rng() * 0.55,
+        waveAmp:   0.015 + rng() * 0.04,
+        waveFreq:  0.25 + rng() * 0.45,
+        wavePhase: rng() * Math.PI * 2,
+        color:     rng() < 0.7 ? 'warm' : 'white',
+      });
+    }
+  }
+
+  function buildProminences() {
+    proms = [];
+    const rng = seededRng(77);
+    for (let i = 0; i < PROMS_COUNT; i++) {
+      proms.push({
+        angle:     rng() * Math.PI * 2,
+        height:    MOON_R * (0.08 + rng() * 0.18),
+        width:     MOON_R * (0.04 + rng() * 0.08),
+        phase:     rng() * Math.PI * 2,
+        speed:     0.15 + rng() * 0.3,
+      });
+    }
+  }
+
+  // ── Simple seeded PRNG ──────────────────
+  function seededRng(seed) {
+    let s = seed;
+    return function() {
+      s = (s * 1664525 + 1013904223) & 0xffffffff;
+      return (s >>> 0) / 0xffffffff;
+    };
+  }
+
+  // ── Draw passes ─────────────────────────
+
+  function drawBackground() {
+    // Deep space — radial from eclipse center
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.85);
+    bg.addColorStop(0,   '#0b0618');
+    bg.addColorStop(0.25,'#070412');
+    bg.addColorStop(0.6, '#04030b');
+    bg.addColorStop(1,   '#010103');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Nebula cloud A — upper-left, cool violet
+    addNebula(W * 0.15, H * 0.18, W * 0.38, 'rgba(45,20,90,0.13)');
+    // Nebula cloud B — lower-right, cool indigo
+    addNebula(W * 0.82, H * 0.72, W * 0.32, 'rgba(15,35,90,0.10)');
+    // Nebula cloud C — upper-right, subtle warm
+    addNebula(W * 0.78, H * 0.25, W * 0.28, 'rgba(50,20,15,0.07)');
+  }
+
+  function addNebula(x, y, r, color) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawStars(t) {
+    stars.forEach(s => {
+      const dist = Math.hypot(s.x - cx, s.y - cy);
+      // Stars near the corona fade out slightly
+      const eclipseMask = Math.min(1, Math.max(0, (dist - MOON_R * 1.2) / (MOON_R * 1.4)));
+      if (eclipseMask < 0.01) return;
+
+      const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+      const alpha   = s.base * twinkle * eclipseMask;
+
+      let r = 255, g = 248, b = 240;
+      if (s.hue === 'warm') { g = 230; b = 190; }
+      if (s.hue === 'cool') { r = 210; g = 230; b = 255; }
+
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+      ctx.fill();
+
+      // Glow halo on brighter near-stars
+      if (s.layer === 'near' && s.base > 0.7) {
+        const glowR = s.r * 5;
+        const glow  = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glowR);
+        glow.addColorStop(0, `rgba(${r},${g},${b},${alpha * 0.35})`);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  }
+
+  function drawOuterCorona(t) {
+    const pulse = 1 + 0.018 * Math.sin(t * 0.35);
+
+    // Layered radial glows — outermost first
+    const layers = [
+      { r: MOON_R * 9.5, a: 0.040, rgb: [255,215,140] },
+      { r: MOON_R * 6.5, a: 0.075, rgb: [255,225,160] },
+      { r: MOON_R * 4.5, a: 0.13,  rgb: [255,235,175] },
+      { r: MOON_R * 3.2, a: 0.22,  rgb: [255,242,195] },
+      { r: MOON_R * 2.3, a: 0.38,  rgb: [255,248,215] },
+      { r: MOON_R * 1.65,a: 0.62,  rgb: [255,252,235] },
+      { r: MOON_R * 1.28,a: 0.90,  rgb: [255,255,255] },
+    ];
+
+    layers.forEach(({ r, a, rgb }) => {
+      const gr = ctx.createRadialGradient(cx, cy, MOON_R * 0.97, cx, cy, r * pulse);
+      gr.addColorStop(0,   `rgba(${rgb},${a})`);
+      gr.addColorStop(0.25,`rgba(${rgb},${a * 0.55})`);
+      gr.addColorStop(0.65,`rgba(${rgb},${a * 0.18})`);
+      gr.addColorStop(1,   `rgba(${rgb},0)`);
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawStreamers(t) {
+    streamers.forEach(s => {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Gentle waving
+      const wa    = s.angle + s.waveAmp * Math.sin(t * s.waveFreq + s.wavePhase);
+      ctx.rotate(wa);
+
+      const startR = MOON_R * 0.98;
+      const endR   = startR + s.length;
+
+      const warmRgb  = '255,240,195';
+      const whiteRgb = '255,252,240';
+      const rgb      = s.color === 'warm' ? warmRgb : whiteRgb;
+
+      const sg = ctx.createLinearGradient(startR, 0, endR, 0);
+      sg.addColorStop(0,    `rgba(${rgb},${s.alpha})`);
+      sg.addColorStop(0.15, `rgba(${rgb},${s.alpha * 0.75})`);
+      sg.addColorStop(0.45, `rgba(${rgb},${s.alpha * 0.35})`);
+      sg.addColorStop(0.78, `rgba(${rgb},${s.alpha * 0.10})`);
+      sg.addColorStop(1,    `rgba(${rgb},0)`);
+
+      const hw0 = s.maxWidth * 0.5;
+      const hw1 = s.maxWidth * 0.12;
+
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      // Tapered bezier streamer
+      ctx.moveTo(startR, -hw0);
+      ctx.bezierCurveTo(
+        startR + s.length * 0.25, -hw0 * 0.7,
+        startR + s.length * 0.65, -hw1,
+        endR, 0
+      );
+      ctx.bezierCurveTo(
+        startR + s.length * 0.65,  hw1,
+        startR + s.length * 0.25,  hw0 * 0.7,
+        startR, hw0
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  function drawProminences(t) {
+    proms.forEach(p => {
+      // Prominences pulse gently — small red/pink arcs at limb
+      const scale = 0.85 + 0.15 * Math.sin(t * p.speed + p.phase);
+      const height = p.height * scale;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(p.angle);
+
+      // Arc shape
+      const grad = ctx.createRadialGradient(MOON_R, 0, 0, MOON_R, 0, height * 1.5);
+      grad.addColorStop(0,   'rgba(255,80,30,0.75)');
+      grad.addColorStop(0.4, 'rgba(255,50,20,0.40)');
+      grad.addColorStop(1,   'rgba(255,30,10,0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(MOON_R + height * 0.3, 0, height, p.width, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  function drawChromosphere() {
+    // Thin reddish ring exactly at the solar limb
+    const rIn  = MOON_R * 0.985;
+    const rOut = MOON_R * 1.042;
+
+    const cg = ctx.createRadialGradient(cx, cy, rIn, cx, cy, rOut);
+    cg.addColorStop(0,    'rgba(255,55,15,0)');
+    cg.addColorStop(0.35, 'rgba(255,70,25,0.50)');
+    cg.addColorStop(0.65, 'rgba(255,90,35,0.30)');
+    cg.addColorStop(1,    'rgba(255,60,20,0)');
+
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawInnerCorona() {
+    // The hottest, brightest zone right at the edge
+    const ig = ctx.createRadialGradient(cx, cy, MOON_R * 0.99, cx, cy, MOON_R * 1.32);
+    ig.addColorStop(0,    'rgba(255,255,255,1)');
+    ig.addColorStop(0.18, 'rgba(255,250,235,0.85)');
+    ig.addColorStop(0.5,  'rgba(255,238,200,0.45)');
+    ig.addColorStop(1,    'rgba(255,220,160,0)');
+
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.arc(cx, cy, MOON_R * 1.32, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawMoon() {
+    // Perfect black disk
+    ctx.beginPath();
+    ctx.arc(cx, cy, MOON_R, 0, Math.PI * 2);
+    ctx.fillStyle = '#000000';
+    ctx.fill();
+
+    // Extremely subtle limb darkening toward edge
+    const ld = ctx.createRadialGradient(cx, cy, MOON_R * 0.75, cx, cy, MOON_R);
+    ld.addColorStop(0, 'rgba(0,0,0,0)');
+    ld.addColorStop(1, 'rgba(5,2,10,0.6)');
+    ctx.fillStyle = ld;
+    ctx.beginPath();
+    ctx.arc(cx, cy, MOON_R, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawDiamondRing(t) {
+    // Classic diamond-ring effect — one bright bead at ~8 o'clock
+    const angle = Math.PI * 1.42 + 0.06 * Math.sin(t * 0.22);
+    const bx    = cx + Math.cos(angle) * MOON_R * 0.99;
+    const by    = cy + Math.sin(angle) * MOON_R * 0.99;
+    const br    = MOON_R * 0.046;
+
+    // Outer diffuse halo
+    const halo = ctx.createRadialGradient(bx, by, 0, bx, by, br * 9);
+    halo.addColorStop(0,   'rgba(255,255,255,0.70)');
+    halo.addColorStop(0.12,'rgba(255,248,230,0.50)');
+    halo.addColorStop(0.35,'rgba(255,235,190,0.25)');
+    halo.addColorStop(0.65,'rgba(255,220,160,0.08)');
+    halo.addColorStop(1,   'rgba(255,200,120,0)');
+
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(bx, by, br * 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Core bead
+    const core = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+    core.addColorStop(0,   'rgba(255,255,255,1)');
+    core.addColorStop(0.6, 'rgba(255,252,240,0.9)');
+    core.addColorStop(1,   'rgba(255,240,200,0.4)');
+
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thin spike cross (photographic star artifact)
+    drawSpike(bx, by, 0,             MOON_R * 2.2, t);
+    drawSpike(bx, by, Math.PI * 0.5, MOON_R * 1.6, t);
+  }
+
+  function drawSpike(x, y, angle, len, t) {
+    const pulse = 0.6 + 0.4 * Math.sin(t * 0.7 + angle);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const sg = ctx.createLinearGradient(-len, 0, len, 0);
+    sg.addColorStop(0,    'rgba(255,252,235,0)');
+    sg.addColorStop(0.4,  `rgba(255,252,235,${0.35 * pulse})`);
+    sg.addColorStop(0.5,  `rgba(255,255,255,${0.75 * pulse})`);
+    sg.addColorStop(0.6,  `rgba(255,252,235,${0.35 * pulse})`);
+    sg.addColorStop(1,    'rgba(255,252,235,0)');
+
+    ctx.strokeStyle = sg;
+    ctx.lineWidth   = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-len, 0);
+    ctx.lineTo(len,  0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ── Render loop ──────────────────────────
+  function render(ts) {
+    const t = ts * 0.001;
+    ctx.clearRect(0, 0, W, H);
+
+    drawBackground();
+    drawStars(t);
+    drawOuterCorona(t);
+    drawStreamers(t);
+    drawProminences(t);
+    drawChromosphere();
+    drawInnerCorona();
+    drawMoon();
+    drawDiamondRing(t);
+
+    requestAnimationFrame(render);
+  }
+
+  // ── Kick-off ─────────────────────────────
+  init();
+  window.addEventListener('resize', init, { passive: true });
+  requestAnimationFrame(render);
+
+})();
+</script>
+
+</body>
+</html>
